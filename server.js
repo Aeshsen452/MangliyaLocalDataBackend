@@ -16,6 +16,10 @@ app.use(cors());
 
 app.use("/api", HandlingRoutes);
 
+app.get("/",(req,res)=>{
+    res.send('Hello server')
+})
+
 app.listen(port, () => {
     console.log(`Port is running on ${port}`)
 })
