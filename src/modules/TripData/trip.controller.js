@@ -321,10 +321,10 @@ const makeActualData = (data) => {
         const Consignee = address?.split("-")[0];
 
         const obj = {
-            Vno,
-            TripShit,
-            Date,
-            Time,
+            Vno: i === 0 ? Vno : "",
+            TripShit: i === 0 ? TripShit : "",
+            Date: i === 0 ? Date : "",
+            Time: i === 0 ? Time : "",
             wayno,
             weight,
             pakage,
@@ -337,7 +337,33 @@ const makeActualData = (data) => {
     }
 
 
-    return PreparedActualData;
+
+    const TotalPackage = PreparedActualData.reduce(
+        (current, item) => current + (Number(item.pakage) || 0),
+        0
+    );
+    const TotalWeight = PreparedActualData.reduce(
+        (current, item) => current + (Number(item.weight) || 0),
+        0
+    );
+
+    const Party = new Set(PreparedActualData.map(item => item.Consignee)).size
+    const WayBillNo = PreparedActualData.length;
+
+
+    const newData = PreparedActualData.map((item, index) => {
+        return {
+            ...item,
+            TotalPackage: index === 0 ? TotalPackage : "",
+            TotalWeight: index === 0 ? TotalWeight : "",
+            Party: index === 0 ? Party : "",
+            WayBillNo: index === 0 ? WayBillNo : ""
+
+        }
+    })
+
+
+    return newData;
 
 
 }
@@ -374,7 +400,11 @@ export const PdfDataEtract = Err(async (req, res) => {
             ArrivalDate: d.arrivalDate,
             wt: d.weight,
             pkg: d.pakage,
-            Consignee: d.Consignee
+            Consignee: d.Consignee,
+            TotalPackage: d.TotalPackage,
+            TotalWeight: d.TotalWeight,
+            Party: d.Party,
+            WayBillNo: d.WayBillNo
         }
     })
 
@@ -412,7 +442,20 @@ export const PdfDataEtract = Err(async (req, res) => {
         },
         {
             header: "Consignee", key: "Consignee", width: 30
-        }
+        },
+        {
+            header: "TotalPakage", key: "TotalPackage", width: 20
+        },
+        {
+            header: "TotalWeight", key: "TotalWeight", width: 20
+        },
+        {
+            header: "TotalWaybillNo", key: "WayBillNo", width: 20
+        },
+        {
+            header: "TotalParty", key: "Party", width: 20
+        },
+
 
     ]
 
