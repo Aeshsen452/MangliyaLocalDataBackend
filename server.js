@@ -12,7 +12,11 @@ const port = process.env.Port;
 
 app.use(express.json());
 app.use(urlencoded({ extended: true }));
-app.use(cors());
+
+app.use(cors({
+  origin: "https://mangliya-local-delivery-data.vercel.app",
+  credentials: true
+}));
 
 app.use("/api", HandlingRoutes);
 
